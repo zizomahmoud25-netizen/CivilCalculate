@@ -1,0 +1,800 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>حاسبة المقايسات وحصر الكميات | السوق المصري (EGP)</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --primary: #0f3d5e;
+      --primary-light: #1a5b88;
+      --accent: #d97706;
+      --accent-soft: #fef3c7;
+      --bg: #f4f7fa;
+      --surface: #ffffff;
+      --text: #1e293b;
+      --text-muted: #64748b;
+      --border: #e2e8f0;
+      --success: #0d9488;
+      --radius: 12px;
+      --shadow: 0 4px 20px rgba(15, 61, 94, 0.08);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Cairo', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+      color: #fff;
+      padding-block: 2rem;
+      padding-inline: 1.5rem;
+      box-shadow: var(--shadow);
+    }
+
+    .container {
+      max-width: 1200px;
+      margin-inline: auto;
+    }
+
+    .header-flex {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .header-title h1 {
+      font-size: 1.75rem;
+      font-weight: 800;
+      margin-block-end: 0.25rem;
+    }
+
+    .header-title p {
+      color: #cbd5e1;
+      font-size: 0.95rem;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding-block: 0.65rem;
+      padding-inline: 1.25rem;
+      border: none;
+      border-radius: 8px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: transform 0.15s ease, background-color 0.2s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-accent {
+      background-color: var(--accent);
+      color: #fff;
+    }
+
+    .btn-accent:hover {
+      background-color: #b45309;
+    }
+
+    .btn-outline {
+      background-color: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border: 1px solid rgba(255, 255, 255, 0.3);
+    }
+
+    .btn-outline:hover {
+      background-color: rgba(255, 255, 255, 0.22);
+    }
+
+    main {
+      padding-block: 2rem;
+      padding-inline: 1.5rem;
+    }
+
+    .grid-layout {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 1.5rem;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .grid-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 1.5rem;
+      box-shadow: var(--shadow);
+      border: 1px solid var(--border);
+      margin-block-end: 1.5rem;
+    }
+
+    .card-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-block-end: 1.25rem;
+      padding-block-end: 0.65rem;
+      border-block-end: 2px solid var(--bg);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .form-group {
+      margin-block-end: 1rem;
+    }
+
+    label {
+      display: block;
+      font-weight: 700;
+      font-size: 0.9rem;
+      margin-block-end: 0.35rem;
+      color: var(--text);
+    }
+
+    .hint {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      font-weight: 400;
+    }
+
+    input[type="number"],
+    select {
+      width: 100%;
+      padding-block: 0.6rem;
+      padding-inline: 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text);
+      background-color: #f8fafc;
+      transition: border-color 0.2s;
+    }
+
+    input[type="number"]:focus,
+    select:focus {
+      outline: none;
+      border-color: var(--primary-light);
+      background-color: #fff;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.75rem;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      padding: 0.65rem;
+      background: #f8fafc;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      cursor: pointer;
+    }
+
+    .checkbox-row input {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+    }
+
+    /* KPI Summary Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 1rem;
+      margin-block-end: 1.5rem;
+    }
+
+    .kpi-box {
+      background: var(--surface);
+      border-radius: var(--radius);
+      padding: 1.25rem;
+      border: 1px solid var(--border);
+      box-shadow: var(--shadow);
+      border-inline-start: 4px solid var(--primary);
+    }
+
+    .kpi-box.accent {
+      border-inline-start-color: var(--accent);
+    }
+
+    .kpi-box.success {
+      border-inline-start-color: var(--success);
+    }
+
+    .kpi-label {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      font-weight: 700;
+    }
+
+    .kpi-value {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--primary);
+      margin-block-start: 0.25rem;
+    }
+
+    .kpi-box.accent .kpi-value {
+      color: var(--accent);
+    }
+
+    .kpi-sub {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      margin-block-start: 0.2rem;
+    }
+
+    /* Tables */
+    .table-wrap {
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.92rem;
+    }
+
+    th {
+      background-color: #f1f5f9;
+      color: var(--primary);
+      font-weight: 800;
+      text-align: right;
+      padding: 0.75rem;
+      border-block-end: 2px solid var(--border);
+      white-space: nowrap;
+    }
+
+    td {
+      padding: 0.75rem;
+      border-block-end: 1px solid var(--border);
+      vertical-align: middle;
+    }
+
+    tr:hover td {
+      background-color: #f8fafc;
+    }
+
+    .price-input {
+      width: 105px !important;
+      padding-block: 0.35rem !important;
+      padding-inline: 0.5rem !important;
+      text-align: center;
+      background: #fffbeb !important;
+      border-color: #fcd34d !important;
+    }
+
+    .badge {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .materials-pill {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      background: #f8fafc;
+      padding: 1rem;
+      border-radius: 8px;
+      border: 1px dashed #cbd5e1;
+      margin-block-start: 1rem;
+      font-size: 0.88rem;
+    }
+
+    .materials-pill span strong {
+      color: var(--primary);
+    }
+
+    .total-row td {
+      background-color: #f1f5f9 !important;
+      font-weight: 800;
+      color: var(--primary);
+      font-size: 1rem;
+    }
+
+    .grand-total-bar {
+      background: linear-gradient(135deg, var(--primary) 0%, #134e78 100%);
+      color: #fff;
+      padding: 1.5rem;
+      border-radius: var(--radius);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .grand-total-bar .amount {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: #fbbf24;
+    }
+
+    footer {
+      text-align: center;
+      padding: 1.5rem;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+    }
+
+    @media print {
+      header .btn,
+      .no-print {
+        display: none !important;
+      }
+      .grid-layout {
+        grid-template-columns: 1fr;
+      }
+      .card {
+        box-shadow: none;
+        border: 1px solid #ccc;
+      }
+      .price-input {
+        border: none !important;
+        background: transparent !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="container header-flex">
+      <div class="header-title">
+        <h1>حاسبة المقايسات وحصر الكميات الهندسية (BOQ)</h1>
+        <p>تقدير كميات الهيكل الخرساني والمباني والتشطيبات وتكلفتها في السوق المصري بالجنيه المصري (EGP)</p>
+      </div>
+      <div style="display: flex; gap: 0.65rem;">
+        <button type="button" class="btn btn-outline" id="resetBtn">إعادة ضبط الأسعار</button>
+        <button type="button" class="btn btn-accent" onclick="window.print()">طباعة المقايسة / PDF</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="grid-layout">
+      <!-- لوحة المدخلات -->
+      <aside class="card">
+        <div class="card-title">
+          <span>بيانات قطعة الأرض والمبنى</span>
+          <span class="badge">مدخلات المشروع</span>
+        </div>
+
+        <div class="form-group">
+          <label for="landArea">مساحة قطعة الأرض (م²)</label>
+          <input type="number" id="landArea" value="200" min="30" max="10000" step="5" />
+        </div>
+
+        <div class="row-2">
+          <div class="form-group">
+            <label for="groundRatio">نسبة بناء الأرضي (%)</label>
+            <input type="number" id="groundRatio" value="70" min="20" max="100" step="5" />
+          </div>
+          <div class="form-group">
+            <label for="typicalRatio">نسبة بناء المتكرر (%)</label>
+            <input type="number" id="typicalRatio" value="80" min="20" max="100" step="5" />
+          </div>
+        </div>
+
+        <div class="row-2">
+          <div class="form-group">
+            <label for="typicalFloors">عدد الأدوار المتكررة <span class="hint">(بخلاف الأرضي)</span></label>
+            <input type="number" id="typicalFloors" value="3" min="0" max="30" step="1" />
+          </div>
+          <div class="form-group">
+            <label for="contingency">نسبة الهالك والاحتياطي (%)</label>
+            <input type="number" id="contingency" value="7" min="0" max="25" step="1" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="checkbox-row" for="hasBasement">
+            <input type="checkbox" id="hasBasement" />
+            <span>يتضمن دور بدروم (على كامل مسطح الأرضي)</span>
+          </label>
+        </div>
+
+        <div class="form-group">
+          <label for="finishingLevel">مستوى التشطيب المطلوب</label>
+          <select id="finishingLevel">
+            <option value="skeleton">عظم ومباني فقط (بدون تشطيب)</option>
+            <option value="economic">تشطيب اقتصادي</option>
+            <option value="medium" selected>تشطيب متوسط (لوكس)</option>
+            <option value="luxury">تشطيب فاخر (سوبر لوكس)</option>
+          </select>
+        </div>
+
+        <div class="card-title" style="margin-block-start: 1.5rem;">
+          <span>الأسعار المرجعية للخامات</span>
+          <span class="badge">للاستخدام في الحصر</span>
+        </div>
+
+        <div class="row-2">
+          <div class="form-group">
+            <label for="steelPrice">طن الحديد (ج.م)</label>
+            <input type="number" id="steelPrice" value="40000" step="500" />
+          </div>
+          <div class="form-group">
+            <label for="cementPrice">طن الأسمنت (ج.م)</label>
+            <input type="number" id="cementPrice" value="3000" step="100" />
+          </div>
+        </div>
+        <p class="hint">ملاحظة: يمكنك تعديل أسعار البنود مباشرة داخل الجداول المقابلة وسيتم تحديث المقايسة لحظياً.</p>
+      </aside>
+
+      <!-- منطقة النتائج والجداول -->
+      <section>
+        <!-- ملخص المؤشرات -->
+        <div class="kpi-grid">
+          <div class="kpi-box">
+            <div class="kpi-label">إجمالي المسطحات المبنية</div>
+            <div class="kpi-value" id="kpiTotalArea">0 م²</div>
+            <div class="kpi-sub" id="kpiAreaBreakdown">أرضي + متكرر</div>
+          </div>
+          <div class="kpi-box">
+            <div class="kpi-label">تكلفة الهيكل الخرساني والمباني</div>
+            <div class="kpi-value" id="kpiSkeletonCost">0 ج.م</div>
+            <div class="kpi-sub" id="kpiConcreteVol">إجمالي الخرسانة المسلحة: 0 م³</div>
+          </div>
+          <div class="kpi-box success">
+            <div class="kpi-label">تكلفة أعمال التشطيبات</div>
+            <div class="kpi-value" id="kpiFinishingCost">0 ج.م</div>
+            <div class="kpi-sub" id="kpiFinishPerSqm">متوسط 0 ج.م / م² مسطح</div>
+          </div>
+          <div class="kpi-box accent">
+            <div class="kpi-label">الإجمالي التقديري الشامل</div>
+            <div class="kpi-value" id="kpiGrandTotal">0 ج.م</div>
+            <div class="kpi-sub">شامل نسبة الهالك والاحتياطي</div>
+          </div>
+        </div>
+
+        <!-- جدول 1: الهيكل الخرساني والمباني -->
+        <div class="card">
+          <div class="card-title">
+            <span>أولاً: مقايسة أعمال الحفر والهيكل الخرساني والمباني (بالمتر المكعب)</span>
+            <span class="badge">عظم ومباني</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>البند الهندسي</th>
+                  <th>الوحدة</th>
+                  <th>معامل الحصر</th>
+                  <th>الكمية التقديرية</th>
+                  <th>سعر الوحدة (ج.م)</th>
+                  <th>الإجمالي (ج.م)</th>
+                </tr>
+              </thead>
+              <tbody id="skeletonBody"></tbody>
+              <tfoot>
+                <tr class="total-row">
+                  <td colspan="5">إجمالي أعمال الهيكل الخرساني والمباني</td>
+                  <td id="skeletonSubtotal">0 ج.م</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+
+          <div class="materials-pill" id="materialsSummary">
+            <!-- يتم تعبئته تلقائياً بكميات الحديد والأسمنت والطوب -->
+          </div>
+        </div>
+
+        <!-- جدول 2: التشطيبات -->
+        <div class="card" id="finishingCard">
+          <div class="card-title">
+            <span>ثانياً: مقايسة بنود التشطيبات المتكاملة</span>
+            <span class="badge" id="finishingBadge">لوكس</span>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th>بند التشطيب</th>
+                  <th>الوحدة</th>
+                  <th>الكمية التقديرية</th>
+                  <th>سعر الوحدة (ج.م)</th>
+                  <th>الإجمالي (ج.م)</th>
+                </tr>
+              </thead>
+              <tbody id="finishingBody"></tbody>
+              <tfoot>
+                <tr class="total-row">
+                  <td colspan="4">إجمالي أعمال التشطيبات</td>
+                  <td id="finishingSubtotal">0 ج.م</td>
+                </tr>
+              </tfoot>
+            </table>
+          </div>
+        </div>
+
+        <!-- الشريط الختامي -->
+        <div class="grand-total-bar">
+          <div>
+            <div style="font-size: 1.15rem; font-weight: 800;">التكلفة الإجمالية التقديرية للمشروع</div>
+            <div style="font-size: 0.88rem; color: #cbd5e1;" id="contingencyNote">شامل 7% هالك واحتياطي تنفيذ</div>
+          </div>
+          <div class="amount" id="barGrandTotal">0 ج.م</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <footer>
+    المعاملات الهندسية استرشادية وفق معدلات التنفيذ في السوق المصري (متوسط حديد التسليح 110 كجم/م³ والأسمنت 350 كجم/م³). يُنصح بمراجعة المخططات التنفيذية النهائية قبل التعاقد.
+  </footer>
+
+  <script>
+    const defaultPrices = {
+      excavation: 140,
+      plainConcrete: 1850,
+      rcFoundations: 5800,
+      rcSuperstructure: 6100,
+      masonry: 2000,
+      finishing: {
+        economic: { plaster: 150, flooring: 380, painting: 130, mep: 550, openings: 420 },
+        medium:   { plaster: 190, flooring: 580, painting: 180, mep: 850, openings: 700 },
+        luxury:   { plaster: 250, flooring: 950, painting: 260, mep: 1300, openings: 1150 }
+      }
+    };
+
+    let customPrices = JSON.parse(JSON.stringify(defaultPrices));
+
+    const el = (id) => document.getElementById(id);
+    const fmtNum = (n) => Math.round(n).toLocaleString('ar-EG');
+    const fmtDec = (n) => Number(n.toFixed(1)).toLocaleString('ar-EG');
+
+    function calculateBOQ() {
+      const landArea = Math.max(0, parseFloat(el('landArea').value) || 0);
+      const groundRatio = Math.min(100, Math.max(0, parseFloat(el('groundRatio').value) || 0)) / 100;
+      const typicalRatio = Math.min(100, Math.max(0, parseFloat(el('typicalRatio').value) || 0)) / 100;
+      const typicalFloors = Math.max(0, parseInt(el('typicalFloors').value, 10) || 0);
+      const contingencyPct = Math.max(0, parseFloat(el('contingency').value) || 0) / 100;
+      const hasBasement = el('hasBasement').checked;
+      const level = el('finishingLevel').value;
+      const steelPrice = parseFloat(el('steelPrice').value) || 40000;
+      const cementPrice = parseFloat(el('cementPrice').value) || 3000;
+
+      // حساب المسطحات
+      const groundArea = landArea * groundRatio;
+      const basementArea = hasBasement ? groundArea : 0;
+      const typicalTotalArea = landArea * typicalRatio * typicalFloors;
+      const totalBuiltArea = basementArea + groundArea + typicalTotalArea;
+
+      // معاملات الحصر الهندسية بالمتر المكعب
+      const excavationDepth = hasBasement ? 3.5 : 1.7;
+      const excavationVol = groundArea * excavationDepth;
+      const plainConcreteVol = groundArea * 0.20;
+      const rcFoundationsVol = groundArea * 0.35;
+      const rcSuperstructureVol = totalBuiltArea * 0.42;
+      const masonryVol = totalBuiltArea * 0.25;
+
+      const totalRCVol = rcFoundationsVol + rcSuperstructureVol;
+      const estimatedSteelTons = (rcFoundationsVol * 0.10) + (rcSuperstructureVol * 0.115);
+      const estimatedCementTons = (totalRCVol * 0.35) + (plainConcreteVol * 0.25) + (masonryVol * 0.125);
+      const estimatedBricksCount = masonryVol * 440;
+
+      // بناء جدول الهيكل الخرساني والمباني
+      const skeletonRows = [
+        {
+          key: 'excavation',
+          name: hasBasement ? 'حفر أساسات وبدروم وترحيل ناتج الحفر' : 'حفر أساسات سطحية وترحيل ناتج الحفر',
+          coeff: `عمق ${excavationDepth} م × مسطح الأرضي`,
+          qty: excavationVol,
+          price: customPrices.excavation
+        },
+        {
+          key: 'plainConcrete',
+          name: 'خرسانة عادية لفرشة النظافة والقواعد',
+          coeff: '0.20 م³ / م² أرضي',
+          qty: plainConcreteVol,
+          price: customPrices.plainConcrete
+        },
+        {
+          key: 'rcFoundations',
+          name: 'خرسانة مسلحة للأساسات (قواعد وسملات)',
+          coeff: '0.35 م³ / م² أرضي',
+          qty: rcFoundationsVol,
+          price: customPrices.rcFoundations
+        },
+        {
+          key: 'rcSuperstructure',
+          name: 'خرسانة مسلحة للأعمدة والأسقف (كافة الأدوار)',
+          coeff: '0.42 م³ / م² مبني',
+          qty: rcSuperstructureVol,
+          price: customPrices.rcSuperstructure
+        },
+        {
+          key: 'masonry',
+          name: 'أعمال المباني بالطوب (حوائط خارجية وداخلية)',
+          coeff: '0.25 م³ / م² مبني',
+          qty: masonryVol,
+          price: customPrices.masonry
+        }
+      ];
+
+      let skeletonTotal = 0;
+      el('skeletonBody').innerHTML = skeletonRows.map(row => {
+        const rowTotal = row.qty * row.price;
+        skeletonTotal += rowTotal;
+        return `
+          <tr>
+            <td><strong>${row.name}</strong></td>
+            <td>م³</td>
+            <td><span class="hint">${row.coeff}</span></td>
+            <td><strong>${fmtDec(row.qty)}</strong></td>
+            <td>
+              <input type="number" class="price-input" data-section="skeleton" data-key="${row.key}" value="${row.price}" step="50" />
+            </td>
+            <td><strong>${fmtNum(rowTotal)} ج.م</strong></td>
+          </tr>
+        `;
+      }).join('');
+
+      el('skeletonSubtotal').textContent = `${fmtNum(skeletonTotal)} ج.م`;
+
+      // ملخص الخامات التقديرية للهيكل
+      el('materialsSummary').innerHTML = `
+        <span>🔩 <strong>حديد التسليح التقديري:</strong> ${fmtDec(estimatedSteelTons)} طن (~${fmtNum(estimatedSteelTons * steelPrice)} ج.م)</span>
+        <span>🏗️ <strong>الأسمنت التقديري:</strong> ${fmtDec(estimatedCementTons)} طن (~${fmtNum(estimatedCementTons * cementPrice)} ج.م)</span>
+        <span>🧱 <strong>عدد الطوب التقديري:</strong> ${fmtNum(estimatedBricksCount)} طوبة</span>
+      `;
+
+      // حساب بنود التشطيبات
+      let finishingTotal = 0;
+      const finishingCard = el('finishingCard');
+
+      if (level === 'skeleton') {
+        finishingCard.style.display = 'none';
+      } else {
+        finishingCard.style.display = 'block';
+        const levelNames = { economic: 'اقتصادي', medium: 'متوسط (لوكس)', luxury: 'فاخر (سوبر لوكس)' };
+        el('finishingBadge').textContent = levelNames[level];
+
+        const p = customPrices.finishing[level];
+        const finishingRows = [
+          {
+            key: 'plaster',
+            name: 'أعمال البياض (محارة داخلية وخارجية وأسقف)',
+            unit: 'م²',
+            qty: totalBuiltArea * 2.8,
+            price: p.plaster
+          },
+          {
+            key: 'flooring',
+            name: 'أعمال الأرضيات وحوائط المطابخ والحمامات (سيراميك / بورسلين)',
+            unit: 'م²',
+            qty: totalBuiltArea * 1.12,
+            price: p.flooring
+          },
+          {
+            key: 'painting',
+            name: 'أعمال الدهانات (معجون وبلاستيك داخلي ودهان واجهات)',
+            unit: 'م²',
+            qty: totalBuiltArea * 2.8,
+            price: p.painting
+          },
+          {
+            key: 'mep',
+            name: 'أعمال السباكة والصرف الصحي والكهرباء (تأسيس وتشطيب)',
+            unit: 'م² مسطح',
+            qty: totalBuiltArea,
+            price: p.mep
+          },
+          {
+            key: 'openings',
+            name: 'أعمال النجارة والأبواب المصفحة وشبابيك الألوميتال',
+            unit: 'م² مسطح',
+            qty: totalBuiltArea,
+            price: p.openings
+          }
+        ];
+
+        el('finishingBody').innerHTML = finishingRows.map(row => {
+          const rowTotal = row.qty * row.price;
+          finishingTotal += rowTotal;
+          return `
+            <tr>
+              <td><strong>${row.name}</strong></td>
+              <td>${row.unit}</td>
+              <td><strong>${fmtDec(row.qty)}</strong></td>
+              <td>
+                <input type="number" class="price-input" data-section="finishing" data-level="${level}" data-key="${row.key}" value="${row.price}" step="10" />
+              </td>
+              <td><strong>${fmtNum(rowTotal)} ج.م</strong></td>
+            </tr>
+          `;
+        }).join('');
+
+        el('finishingSubtotal').textContent = `${fmtNum(finishingTotal)} ج.م`;
+      }
+
+      // الإجماليات النهائية
+      const subGrand = skeletonTotal + finishingTotal;
+      const grandTotal = subGrand * (1 + contingencyPct);
+
+      el('kpiTotalArea').textContent = `${fmtNum(totalBuiltArea)} م²`;
+      el('kpiAreaBreakdown').textContent = `${hasBasement ? 'بدروم + ' : ''}أرضي (${fmtNum(groundArea)} م²) + ${typicalFloors} متكرر`;
+      el('kpiSkeletonCost').textContent = `${fmtNum(skeletonTotal)} ج.م`;
+      el('kpiConcreteVol').textContent = `إجمالي الخرسانة المسلحة: ${fmtDec(totalRCVol)} م³`;
+      el('kpiFinishingCost').textContent = `${fmtNum(finishingTotal)} ج.م`;
+      el('kpiFinishPerSqm').textContent = totalBuiltArea > 0 ? `متوسط ${fmtNum(finishingTotal / totalBuiltArea)} ج.م / م² مسطح` : '0 ج.م / م²';
+      el('kpiGrandTotal').textContent = `${fmtNum(grandTotal)} ج.م`;
+      el('barGrandTotal').textContent = `${fmtNum(grandTotal)} ج.م`;
+      el('contingencyNote').textContent = `شامل ${Math.round(contingencyPct * 100)}% هالك واحتياطي تنفيذ (${fmtNum(subGrand * contingencyPct)} ج.م)`;
+
+      bindPriceInputs();
+    }
+
+    function bindPriceInputs() {
+      document.querySelectorAll('.price-input').forEach(input => {
+        input.addEventListener('change', (e) => {
+          const val = Math.max(0, parseFloat(e.target.value) || 0);
+          const section = e.target.dataset.section;
+          const key = e.target.dataset.key;
+          if (section === 'skeleton') {
+            customPrices[key] = val;
+          } else {
+            const lvl = e.target.dataset.level;
+            customPrices.finishing[lvl][key] = val;
+          }
+          calculateBOQ();
+        });
+      });
+    }
+
+    ['landArea', 'groundRatio', 'typicalRatio', 'typicalFloors', 'contingency', 'hasBasement', 'finishingLevel', 'steelPrice', 'cementPrice']
+      .forEach(id => {
+        el(id).addEventListener('input', calculateBOQ);
+        el(id).addEventListener('change', calculateBOQ);
+      });
+
+    el('resetBtn').addEventListener('click', () => {
+      customPrices = JSON.parse(JSON.stringify(defaultPrices));
+      el('steelPrice').value = 40000;
+      el('cementPrice').value = 3000;
+      calculateBOQ();
+    });
+
+    calculateBOQ();
+  </script>
+</body>
+</html>
